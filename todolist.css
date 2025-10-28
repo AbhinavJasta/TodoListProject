@@ -1,0 +1,130 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #d7baba, #92a6b6);
+  margin: 0;
+  padding: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  background: #808e98;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 0 20px rgba(175, 210, 224, 0.3);
+  width: 100%;
+  max-width: 500px;
+  transition: box-shadow 0.3s ease;
+}
+
+.container:hover {
+  box-shadow: 0 0 30px rgba(170, 199, 247, 0.5);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #3a2d32;
+  text-shadow: 1px 1px 2px #90898d;
+}
+
+#todo-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+input[type="text"] {
+  flex: 1;
+  padding: 12px;
+  font-size: 16px;
+  border: 2px solid #83b6e6;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+input[type="text"]:focus {
+  border-color: #a79a9e;
+}
+
+button {
+  padding: 12px 18px;
+  font-size: 16px;
+  background: linear-gradient(to right, #9eabb7, #87b9e0);
+  color: rgb(37, 33, 36);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(174, 205, 228, 0.3);
+  transition: transform 0.2s, box-shadow 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 15px rgba(192, 204, 226, 0.5);
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  background: #f7f3f4;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(255, 105, 180, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.2s, box-shadow 0.3s;
+}
+
+li:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 18px rgba(244, 218, 231, 0.4);
+}
+
+li.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+  background: #aee1df;
+}
+
+.actions button {
+  background-color: #7c4dff;
+  border: none;
+  color: white;
+  padding: 8px 12px;
+  margin-left: 5px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.actions button:hover {
+  background-color: #d8c9f7;
+}
+
+.actions button.delete {
+  background-color: #f56156;
+}
+
+.actions button.delete:hover {
+  background-color: #f0b3b3;
+}
+
+.edit-input {
+  flex: 1;
+  padding: 10px;
+  font-size: 16px;
+  border: 2px solid #7c4dff;
+  border-radius: 8px;
+  margin-right: 10px;
+}
