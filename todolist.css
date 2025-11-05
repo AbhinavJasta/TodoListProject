@@ -1,16 +1,19 @@
+/* ---------- Global ---------- */
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
   font-family: 'Segoe UI', sans-serif;
   background: linear-gradient(135deg, #d7baba, #92a6b6);
-  margin: 0;
-  padding: 40px;
   display: flex;
   justify-content: center;
+  padding: 40px;
 }
 
+/* ---------- Container ---------- */
 .container {
   background: #808e98;
   padding: 30px;
@@ -28,10 +31,11 @@ body {
 h2 {
   text-align: center;
   margin-bottom: 20px;
-  color: #3a2d32;
-  text-shadow: 1px 1px 2px #90898d;
+  color: #2f2b2b;
+  text-shadow: 1px 1px 2px rgba(80, 80, 80, 0.2);
 }
 
+/* ---------- Form ---------- */
 #todo-form {
   display: flex;
   gap: 10px;
@@ -45,33 +49,34 @@ input[type="text"] {
   border: 2px solid #83b6e6;
   border-radius: 10px;
   outline: none;
-  transition: border-color 0.3s;
+  transition: all 0.3s ease;
 }
 
 input[type="text"]:focus {
-  border-color: #a79a9e;
+  border-color: #5b718b;
 }
 
-button {
-  padding: 12px 18px;
-  font-size: 16px;
+/* ---------- Add Button ---------- */
+#todo-form button {
+  padding: 12px 24px;
+  font-size: 18px;
   background: linear-gradient(to right, #9eabb7, #87b9e0);
-  color: rgb(37, 33, 36);
+  color: #242020;
   border: none;
   border-radius: 10px;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(174, 205, 228, 0.3);
-  transition: transform 0.2s, box-shadow 0.3s;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
 
-button:hover {
-  transform: scale(1.05);
+#todo-form button:hover {
+  transform: scale(1.08);
   box-shadow: 0 6px 15px rgba(192, 204, 226, 0.5);
 }
 
+/* ---------- Task List ---------- */
 ul {
   list-style: none;
-  padding: 0;
 }
 
 li {
@@ -83,7 +88,8 @@ li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  transition: transform 0.2s, box-shadow 0.3s;
+  transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.3s ease, filter 0.3s ease;
+  position: relative;
 }
 
 li:hover {
@@ -91,35 +97,61 @@ li:hover {
   box-shadow: 0 6px 18px rgba(244, 218, 231, 0.4);
 }
 
+/* ---------- Completed Task ---------- */
 li.completed {
-  text-decoration: line-through;
-  opacity: 0.6;
-  background: #aee1df;
+  background: #cfd8dc;
+  filter: brightness(0.8);
+}
+
+/* ---------- Actions ---------- */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .actions button {
-  background-color: #7c4dff;
+  background: none;
   border: none;
-  color: white;
-  padding: 8px 12px;
-  margin-left: 5px;
+  font-size: 20px;
+  color: #333;
+  padding: 6px;
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: transform 0.2s ease, color 0.2s ease, background 0.3s ease;
 }
 
 .actions button:hover {
-  background-color: #d8c9f7;
+  transform: scale(1.15);
+  color: #000;
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .actions button.delete {
-  background-color: #f56156;
+  color: #e74c3c;
 }
 
 .actions button.delete:hover {
-  background-color: #f0b3b3;
+  background: rgba(231, 76, 60, 0.15);
 }
 
+.actions button.edit {
+  color: #7c4dff;
+}
+
+.actions button.edit:hover {
+  background: rgba(124, 77, 255, 0.15);
+}
+
+.actions button.complete {
+  color: #4caf50;
+}
+
+.actions button.complete:hover {
+  background: rgba(76, 175, 80, 0.15);
+}
+
+/* ---------- Edit Mode ---------- */
 .edit-input {
   flex: 1;
   padding: 10px;
@@ -127,4 +159,78 @@ li.completed {
   border: 2px solid #7c4dff;
   border-radius: 8px;
   margin-right: 10px;
+  transition: border-color 0.3s ease;
+}
+
+.edit-input:focus {
+  border-color: #a88bff;
+}
+
+/* ---------- Inline Delete Confirm ---------- */
+.delete-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.delete-confirm span {
+  color: #333;
+  font-size: 14px;
+}
+
+.delete-confirm button {
+  font-size: 14px;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.delete-confirm .yes {
+  background: #e74c3c;
+  color: white;
+}
+
+.delete-confirm .no {
+  background: #ccc;
+}
+
+.delete-confirm .yes:hover {
+  background: #f0625f;
+}
+
+.delete-confirm .no:hover {
+  background: #bdbdbd;
+}
+
+/* ---------- Inline Warning ---------- */
+.inline-warning {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(231, 76, 60, 0.95);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  animation: fadeOut 2.5s forwards;
+  z-index: 10;
+  pointer-events: none;
+}
+
+@keyframes fadeOut {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
 }

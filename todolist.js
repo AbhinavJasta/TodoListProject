@@ -1,136 +1,187 @@
 const form = document.getElementById("todo-form");
 const input = document.getElementById("task-input");
 const list = document.getElementById("task-list");
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = "http://localhost:5000/api";
 
+/* ---------- Load Todos ---------- */
 async function loadTodos() {
   try {
-    const response = await fetch(`${API_BASE}/todos`);
-    if (!response.ok) throw new Error('Failed to load todos');
-    const todos = await response.json();
+    const res = await fetch(`${API_BASE}/todos`);
+    if (!res.ok) throw new Error("Failed to fetch todos");
+    const todos = await res.json();
     renderTodos(todos);
   } catch (err) {
-    console.error('Error loading todos:', err);
+    console.error(err);
   }
 }
 
+/* ---------- Render Todos ---------- */
 function renderTodos(todos) {
-  list.innerHTML = '';
-  todos.forEach(todo => {
+  list.innerHTML = "";
+  todos.forEach((todo) => {
     const li = document.createElement("li");
-    li.setAttribute('data-id', todo._id);
-    li.className = todo.completed ? 'completed' : '';
+    li.dataset.id = todo._id;
+    li.className = todo.completed ? "completed" : "";
+
     li.innerHTML = `
-      <span class="task-text">${todo.text}</span>
+      <span class="task-text">${escapeHtml(todo.text)}</span>
       <div class="actions">
-        <button onclick="completeTask('${todo._id}')">✅ ${todo.completed ? 'Checked' : 'Complete'}</button>
-        <button onclick="editTask('${todo._id}')">Edit</button>
-        <button class="delete" onclick="deleteTask('${todo._id}')">🗑</button>
+        <button class="complete" title="${todo.completed ? "Unmark" : "Complete"}">✔</button>
+        <button class="edit" title="Edit Task">✏</button>
+        <button class="delete" title="Delete Task">🗑</button>
       </div>
     `;
+
     list.appendChild(li);
   });
 }
 
-form.addEventListener("submit", async function (e) {
+function escapeHtml(s) {
+  return s
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+/* ---------- Add Todo ---------- */
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const taskText = input.value.trim();
-  if (taskText === "") return;
+  const text = input.value.trim();
+  if (!text) return;
 
   try {
-    const response = await fetch(`${API_BASE}/todos`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: taskText })
+    const res = await fetch(`${API_BASE}/todos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
     });
-    if (!response.ok) throw new Error('Failed to add todo');
-    const newTodo = await response.json();
+    if (!res.ok) throw new Error("Add failed");
     input.value = "";
     loadTodos();
   } catch (err) {
-    console.error('Error adding todo:', err);
+    console.error(err);
   }
 });
 
-async function completeTask(id) {
-  try {
-    const getResponse = await fetch(`${API_BASE}/todos/${id}`);
-    if (!getResponse.ok) throw new Error('Failed to fetch todo');
-    const todo = await getResponse.json();
-    const updates = { completed: !todo.completed };
+/* ---------- Action Handlers ---------- */
+list.addEventListener("click", async (e) => {
+  const btn = e.target;
+  const li = btn.closest("li");
+  if (!li) return;
+  const id = li.dataset.id;
 
-    const response = await fetch(`${API_BASE}/todos/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updates)
-    });
-    if (!response.ok) throw new Error('Failed to update todo');
-    loadTodos();
-  } catch (err) {
-    console.error('Error completing todo:', err);
+  if (li.classList.contains("editing") && !btn.classList.contains("save") && !btn.classList.contains("cancel")) {
+    return;
   }
-}
 
-async function deleteTask(id) {
-  if (!confirm('Are you sure you want to delete this task?')) return;
-  try {
-    const response = await fetch(`${API_BASE}/todos/${id}`, {
-      method: 'DELETE'
-    });
-    if (!response.ok) throw new Error('Failed to delete todo');
-    loadTodos();
-  } catch (err) {
-    console.error('Error deleting todo:', err);
-  }
-}
+  /* ---- DELETE ---- */
+  if (btn.classList.contains("delete")) {
+    const actions = li.querySelector(".actions");
+    const originalButtons = actions.innerHTML;
 
-async function editTask(id) {
-  try {
-    const getResponse = await fetch(`${API_BASE}/todos/${id}`);
-    if (!getResponse.ok) throw new Error('Failed to fetch todo');
-    const todo = await getResponse.json();
-    const currentText = todo.text;
+    actions.innerHTML = `
+      <div class="delete-confirm">
+        <span>Delete?</span>
+        <button class="yes">Yes</button>
+        <button class="no">No</button>
+      </div>
+    `;
 
-    const li = document.querySelector(`li[data-id="${id}"]`);
-    const span = li.querySelector(".task-text");
-
-    const editInput = document.createElement("input");
-    editInput.type = "text";
-    editInput.value = currentText;
-    editInput.className = "edit-input";
-
-    const saveButton = document.createElement("button");
-    saveButton.textContent = "Save";
-    saveButton.onclick = async function () {
-      const newText = editInput.value.trim();
-      if (newText === "") {
-        alert('Task cannot be empty!');
-        return;
-      }
-
+    actions.querySelector(".yes").addEventListener("click", async () => {
       try {
-        const response = await fetch(`${API_BASE}/todos/${id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: newText })
-        });
-        if (!response.ok) throw new Error('Failed to save todo');
+        await fetch(`${API_BASE}/todos/${id}`, { method: "DELETE" });
         loadTodos();
       } catch (err) {
-        console.error('Error saving todo:', err);
+        console.error(err);
       }
-    };
+    });
 
-    const editButton = li.querySelector('button[onclick="editTask(\'${id}\')"]');
-    editButton.style.display = "none";
-    li.replaceChild(editInput, span);
-    li.querySelector('.actions').appendChild(saveButton);
+    actions.querySelector(".no").addEventListener("click", () => {
+      actions.innerHTML = originalButtons;
+    });
 
-    editInput.focus();
-    editInput.select();
-  } catch (err) {
-    console.error('Error starting edit:', err);
+    return;
   }
+
+  /* ---- COMPLETE ---- */
+  if (btn.classList.contains("complete")) {
+    try {
+      const isCompleted = li.classList.contains("completed");
+      await fetch(`${API_BASE}/todos/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ completed: !isCompleted }),
+      });
+      li.classList.toggle("completed");
+    } catch (err) {
+      console.error(err);
+    }
+    return;
+  }
+
+  /* ---- EDIT ---- */
+  if (btn.classList.contains("edit")) {
+    if (li.classList.contains("completed")) {
+      showInlineWarning(li, "Can't edit a completed task");
+      return;
+    }
+
+    const textSpan = li.querySelector(".task-text");
+    const currentText = textSpan.textContent;
+
+    li.classList.add("editing");
+
+    const inputField = document.createElement("input");
+    inputField.type = "text";
+    inputField.value = currentText;
+    inputField.className = "edit-input";
+
+    textSpan.replaceWith(inputField);
+
+    const actions = li.querySelector(".actions");
+    actions.innerHTML = `
+      <button class="save" title="Save">💾</button>
+      <button class="cancel" title="Cancel">✖</button>
+    `;
+
+    inputField.focus();
+
+    actions.querySelector(".save").addEventListener("click", async () => {
+      const newText = inputField.value.trim();
+      if (!newText) return showInlineWarning(li, "Task cannot be empty!");
+      try {
+        await fetch(`${API_BASE}/todos/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: newText }),
+        });
+        li.classList.remove("editing");
+        loadTodos();
+      } catch (err) {
+        console.error("Save failed:", err);
+      }
+    });
+
+    actions.querySelector(".cancel").addEventListener("click", () => {
+      li.classList.remove("editing");
+      loadTodos();
+    });
+  }
+});
+
+/* ---------- Inline Warning ---------- */
+function showInlineWarning(li, message) {
+  if (li.querySelector(".inline-warning")) return;
+
+  const warn = document.createElement("div");
+  warn.className = "inline-warning";
+  warn.textContent = message;
+  li.appendChild(warn);
+
+  setTimeout(() => warn.remove(), 2500);
 }
 
+/* ---------- Init ---------- */
 loadTodos();
